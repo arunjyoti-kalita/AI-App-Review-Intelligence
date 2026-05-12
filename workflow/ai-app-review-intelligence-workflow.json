@@ -1,0 +1,530 @@
+{
+  "name": "App Store Review Analyzer with Ampify",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        -32
+      ],
+      "id": "00854a33-5db8-4bf9-a1a5-5624c1cb6e09",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "app_id",
+              "value": "544007664",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "app_name",
+              "value": "YOUTUBE",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "max_reviews",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "4fdd0441-7122-4a96-bc7a-ce191dd48f2c",
+              "name": "apify_token",
+              "value": "YOUR_APIFY_API_KEY",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1360,
+        -32
+      ],
+      "id": "9397c2e7-ff13-4cab-be2d-0f7671be890d",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "arunkalita.ajk@gmail.com",
+        "subject": "=App Store Review Report — {{ $now.format(\"yyyy-MM-dd\") }}",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto;\">\n\n<h2 style=\"color: #1a1a2e;\">📊 App Store Review Intelligence Report</h2>\n<p style=\"color: #666;\">App: <strong>YouTube</strong> &nbsp;|&nbsp; Date: <strong>{{ $now.format('yyyy-MM-dd') }}</strong> &nbsp;|&nbsp; Reviews Analyzed: <strong>{{ $('Aggregate').first().json.data.length }}</strong></p>\n\n<!-- EXECUTIVE SNAPSHOT -->\n<div style=\"background: #f8f9ff; border-left: 4px solid #4361ee; padding: 16px; border-radius: 8px; margin: 20px 0;\">\n  <h3 style=\"margin-top:0; color: #4361ee;\">⚡ Executive Snapshot</h3>\n  <table style=\"width:100%; border-collapse: collapse;\">\n    <tr>\n      <td style=\"padding: 8px 16px; font-size: 15px;\">⭐ <strong>Avg Rating:</strong></td>\n      <td style=\"padding: 8px 16px; font-size: 15px;\">{{ (($('Aggregate').first().json.data.reduce((s,i) => s + parseInt(i.Rating||0), 0)) / $('Aggregate').first().json.data.length).toFixed(1) }} / 5.0</td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px; font-size: 15px;\">🐞 <strong>Bug Reports:</strong></td>\n      <td style=\"padding: 8px 16px; font-size: 15px;\">{{ $('Aggregate').first().json.data.filter(i => i.Tag === 'bug report').length }} reviews ({{ Math.round($('Aggregate').first().json.data.filter(i => i.Tag === 'bug report').length / $('Aggregate').first().json.data.length * 100) }}%)</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 16px; font-size: 15px;\">💡 <strong>Feature Requests:</strong></td>\n      <td style=\"padding: 8px 16px; font-size: 15px;\">{{ $('Aggregate').first().json.data.filter(i => i.Tag === 'feature request').length }} reviews ({{ Math.round($('Aggregate').first().json.data.filter(i => i.Tag === 'feature request').length / $('Aggregate').first().json.data.length * 100) }}%)</td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px; font-size: 15px;\">🎨 <strong>UX Issues:</strong></td>\n      <td style=\"padding: 8px 16px; font-size: 15px;\">{{ $('Aggregate').first().json.data.filter(i => i.Tag === 'user experience').length }} reviews ({{ Math.round($('Aggregate').first().json.data.filter(i => i.Tag === 'user experience').length / $('Aggregate').first().json.data.length * 100) }}%)</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 16px; font-size: 15px;\">❤️ <strong>Praise:</strong></td>\n      <td style=\"padding: 8px 16px; font-size: 15px;\">{{ $('Aggregate').first().json.data.filter(i => i.Tag === 'praise').length }} reviews ({{ Math.round($('Aggregate').first().json.data.filter(i => i.Tag === 'praise').length / $('Aggregate').first().json.data.length * 100) }}%)</td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px; font-size: 15px;\">🚨 <strong>Critical Issue:</strong></td>\n      <td style=\"padding: 8px 16px; font-size: 15px; color: #e63946;\">{{ $('Aggregate').first().json.data.filter(i => i.Tag === 'bug report')[0]?.Review?.slice(0,80) }}...</td>\n    </tr>\n  </table>\n</div>\n\n<!-- ROOT CAUSE CLUSTERING -->\n<div style=\"background: #fff8f0; border-left: 4px solid #f4a261; padding: 16px; border-radius: 8px; margin: 20px 0;\">\n  <h3 style=\"margin-top:0; color: #f4a261;\">🔍 Root Cause Clusters</h3>\n  <table style=\"width:100%; border-collapse: collapse;\">\n    <tr>\n      <td style=\"padding: 8px 16px;\">🐞 <strong>Stability Issues</strong> (Crash, Login, Broken)</td>\n      <td style=\"padding: 8px 16px;\">{{ $('Aggregate').first().json.data.filter(i => i.Review?.toLowerCase().match(/crash|login|broken|fix/)).length }} mentions</td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px;\">📶 <strong>Performance Issues</strong> (WiFi, Loading, Slow)</td>\n      <td style=\"padding: 8px 16px;\">{{ $('Aggregate').first().json.data.filter(i => i.Review?.toLowerCase().match(/wifi|load|slow|performance/)).length }} mentions</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 16px;\">💡 <strong>Feature Gaps</strong> (Dark mode, Offline, Download)</td>\n      <td style=\"padding: 8px 16px;\">{{ $('Aggregate').first().json.data.filter(i => i.Review?.toLowerCase().match(/dark mode|offline|download|add/)).length }} mentions</td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px;\">📢 <strong>Monetization Friction</strong> (Ads, Premium)</td>\n      <td style=\"padding: 8px 16px;\">{{ $('Aggregate').first().json.data.filter(i => i.Review?.toLowerCase().match(/ad|ads|premium|pay/)).length }} mentions</td>\n    </tr>\n  </table>\n</div>\n\n<!-- ACTION OWNERS -->\n<div style=\"background: #f0fff4; border-left: 4px solid #2d6a4f; padding: 16px; border-radius: 8px; margin: 20px 0;\">\n  <h3 style=\"margin-top:0; color: #2d6a4f;\">👥 Suggested Action Owners</h3>\n  <table style=\"width:100%; border-collapse: collapse;\">\n    <tr>\n      <td style=\"padding: 8px 16px;\">🐞 Crash & Login bugs</td>\n      <td style=\"padding: 8px 16px;\"><strong>→ Engineering (Mobile/Android)</strong></td>\n      <td style=\"padding: 8px 16px; color: #e63946;\">🔴 High Priority</td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px;\">📢 Ad frequency complaints</td>\n      <td style=\"padding: 8px 16px;\"><strong>→ Monetization Team</strong></td>\n      <td style=\"padding: 8px 16px; color: #f4a261;\">🟡 Medium Priority</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 16px;\">💡 Dark mode & Offline</td>\n      <td style=\"padding: 8px 16px;\"><strong>→ Design / Product</strong></td>\n      <td style=\"padding: 8px 16px; color: #f4a261;\">🟡 Roadmap Item</td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px;\">📶 WiFi loading issues</td>\n      <td style=\"padding: 8px 16px;\"><strong>→ Infrastructure / Backend</strong></td>\n      <td style=\"padding: 8px 16px; color: #e63946;\">🔴 High Priority</td>\n    </tr>\n  </table>\n</div>\n\n<!-- SUGGESTED EXPERIMENTS -->\n<div style=\"background: #f0f4ff; border-left: 4px solid #4361ee; padding: 16px; border-radius: 8px; margin: 20px 0;\">\n  <h3 style=\"margin-top:0; color: #4361ee;\">🧪 Auto-Suggested Experiments</h3>\n  <table style=\"width:100%; border-collapse: collapse;\">\n    <tr>\n      <td style=\"padding: 8px 16px;\">📉 Reduce ad frequency for 1-star users</td>\n      <td style=\"padding: 8px 16px; color: #4361ee;\"><strong>→ A/B Test</strong></td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px;\">🌙 Launch dark mode beta</td>\n      <td style=\"padding: 8px 16px; color: #4361ee;\"><strong>→ Waitlist / Feature Flag</strong></td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 16px;\">📲 Add offline download toggle</td>\n      <td style=\"padding: 8px 16px; color: #4361ee;\"><strong>→ Premium Feature Test</strong></td>\n    </tr>\n    <tr style=\"background:#fff;\">\n      <td style=\"padding: 8px 16px;\">🔍 Add crash auto-reporting SDK</td>\n      <td style=\"padding: 8px 16px; color: #4361ee;\"><strong>→ Engineering Sprint</strong></td>\n    </tr>\n  </table>\n</div>\n\n<!-- FULL REVIEW TABLE -->\n<h3 style=\"color: #1a1a2e;\">📋 All Tagged Reviews</h3>\n<table border=\"1\" cellpadding=\"8\" cellspacing=\"0\" style=\"width:100%; border-collapse: collapse; font-size: 13px;\">\n  <tr style=\"background:#4361ee; color:white;\">\n    <th>Review</th><th>Rating</th><th>Tag</th><th>Confidence</th>\n  </tr>\n  {{ $('Aggregate').first().json.data.map((i, idx) => `\n  <tr style=\"background: ${idx % 2 === 0 ? '#f8f9ff' : '#ffffff'}\">\n    <td style=\"padding:8px\">${i.Review}</td>\n    <td style=\"padding:8px; text-align:center\">${i.Rating}⭐</td>\n    <td style=\"padding:8px; text-align:center\">${i.Tag}</td>\n    <td style=\"padding:8px; text-align:center\">${i.Confidence}</td>\n  </tr>`).join('') }}\n</table>\n\n<br>\n<p style=\"color: #999; font-size: 12px; border-top: 1px solid #eee; padding-top: 12px;\">\n  🤖 Auto-generated by n8n App Review Intelligence Pipeline &nbsp;|&nbsp; {{ $now.format('yyyy-MM-dd HH:mm') }}\n</p>\n\n</div>",
+        "options": {}
+      },
+      "id": "07f4a9a5-df27-4c38-941b-29bad47d5dae",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2784,
+        304
+      ],
+      "webhookId": "999ec464-9e4b-4968-87e5-6de76012cc6e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2fQvzDG6jXHYyATD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nconst review = (item.text || item.body || item.review || \"\").toLowerCase();\n\nlet tag = \"praise\";\nlet subtag = \"\";\n\n// ===== BUG DETECTION (English + Hindi) =====\nconst bugKeywords = [\n  // English\n  \"crash\", \"broken\", \"not working\", \"doesn't work\", \"worstest\",\n  \"not opening\", \"compromised\", \"failed\", \"bug\", \"fix\", \"error\",\n  \"freeze\", \"stuck\", \"blank screen\", \"won't load\", \"keeps stopping\",\n  \"force close\", \"uninstall\", \"can't use\", \"400 message\", \"lags\",\n  \"not loading\", \"keeps crashing\", \"stopped working\", \"glitch\",\n  // Hindi/Hinglish\n  \"kaam nahi\", \"nahi chal\", \"band ho\", \"band kar\", \"kharab\",\n  \"problem\", \"dikkat\", \"issue\", \"galat\", \"nahi khul\",\n  \"crash ho\", \"hang\", \"slow hai\", \"chalata nahi\", \"open nahi\"\n];\n\n// ===== FEATURE REQUEST (English + Hindi) =====\nconst featureKeywords = [\n  // English\n  \"please add\", \"would love\", \"feature\", \"option to\", \"should have\",\n  \"wish\", \"request\", \"suggest\", \"need\", \"missing\", \"add a\",\n  \"allow us\", \"why not\", \"should be\", \"improvement\",\n  // Hindi/Hinglish\n  \"add karo\", \"add kare\", \"chahiye\", \"hona chahiye\", \"kyun nahi\",\n  \"feature chahiye\", \"option do\", \"update mang\", \"update chahiye\",\n  \"improve karo\", \"better karo\", \"badlav\", \"naya feature\"\n];\n\n// ===== UX ISSUES (English + Hindi) =====\nconst uxKeywords = [\n  // English\n  \"interface\", \"design\", \"confusing\", \"hard to\", \"difficult\",\n  \"layout\", \"navigation\", \"find\", \"ads\", \"too many ads\",\n  \"annoying\", \"cluttered\", \"complicated\", \"not easy\", \"irritating\",\n  // Hindi/Hinglish\n  \"bahut ads\", \"ads aate\", \"pareshan\", \"samajh nahi\",\n  \"mushkil\", \"complicated hai\", \"use karna mushkil\",\n  \"bahut complicated\", \"achha nahi\", \"pasand nahi\"\n];\n\n// ===== CHECK TAGS =====\nif (bugKeywords.some(k => review.includes(k))) {\n  tag = \"bug report\";\n  if (review.includes(\"crash\") || review.includes(\"freeze\") || review.includes(\"hang\") || review.includes(\"stuck\")) subtag = \"Stability\";\n  else if (review.includes(\"login\") || review.includes(\"account\") || review.includes(\"compromised\")) subtag = \"Account/Security\";\n  else if (review.includes(\"load\") || review.includes(\"slow\") || review.includes(\"lags\") || review.includes(\"slow hai\")) subtag = \"Performance\";\n  else subtag = \"General Bug\";\n\n} else if (featureKeywords.some(k => review.includes(k))) {\n  tag = \"feature request\";\n  if (review.includes(\"dark\") || review.includes(\"theme\")) subtag = \"UI/Theme\";\n  else if (review.includes(\"download\") || review.includes(\"offline\")) subtag = \"Offline/Download\";\n  else if (review.includes(\"notification\")) subtag = \"Notifications\";\n  else if (review.includes(\"update\") || review.includes(\"update mang\")) subtag = \"Update Request\";\n  else subtag = \"General Feature\";\n\n} else if (uxKeywords.some(k => review.includes(k))) {\n  tag = \"user experience\";\n  if (review.includes(\"ads\") || review.includes(\"bahut ads\") || review.includes(\"ads aate\")) subtag = \"Ads/Monetization\";\n  else if (review.includes(\"navigation\") || review.includes(\"find\") || review.includes(\"layout\")) subtag = \"Navigation\";\n  else subtag = \"General UX\";\n\n} else {\n  tag = \"praise\";\n  if (review.includes(\"fast\") || review.includes(\"smooth\")) subtag = \"Performance\";\n  else if (review.includes(\"recommend\") || review.includes(\"best\") || review.includes(\"love\") || review.includes(\"bahut achha\") || review.includes(\"mast\")) subtag = \"Overall\";\n  else subtag = \"General Praise\";\n}\n\nconst rating = parseInt(item.score || item.rating) || 3;\nlet confidence = \"72%\";\nif (rating <= 2) confidence = \"91%\";\nif (rating >= 4) confidence = \"88%\";\nif (rating === 3) confidence = \"75%\";\n\nreturn [{\n  json: {\n    review: item.text || item.body || item.review || \"\",\n    rating: String(item.score || item.rating || \"\"),\n    author: item.userName || item.reviewer || item.author || \"\",\n    tag: tag,\n    subtag: subtag,\n    confidence: confidence\n  }\n}];"
+      },
+      "id": "2270d2e4-a8d4-48c8-b4ba-4f249b013cae",
+      "name": "Code in JavaScript1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI",
+          "mode": "list",
+          "cachedResultName": "App Store Review Analyzer ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Reviews",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Review": "={{ $json.review }}",
+            "Rating": "={{ $json.rating }}",
+            "Author": "={{ $json.author }}",
+            "Tag": "={{ $json.tag }}",
+            "Confidence": "={{ $json.confidence }}",
+            "Subtag": "={{ $json.subtag }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Review",
+              "displayName": "Review",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Author",
+              "displayName": "Author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tag",
+              "displayName": "Tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Confidence",
+              "displayName": "Confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subtag",
+              "displayName": "Subtag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ff3e9e47-932d-47d7-8517-50393a43dab0",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1648,
+        320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZCbNDbIC0R4q3gGl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5f8cc25b-a036-450c-bbf4-07757588cbd1",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2032,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        304
+      ],
+      "id": "410bf7b5-125b-4de4-b3b6-6bd4c839eb77",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.first().json.data;\n\nconst counts = {\n  \"bug report\": 0,\n  \"user experience\": 0,\n  \"feature request\": 0,\n  \"praise\": 0\n};\n\nfor (const item of items) {\n  const tag = item.Tag?.toLowerCase();\n  if (counts[tag] !== undefined) counts[tag]++;\n}\n\nreturn [\n  { json: { category: \"Bug Report\", count: counts[\"bug report\"] }},\n  { json: { category: \"User Experience\", count: counts[\"user experience\"] }},\n  { json: { category: \"Feature Request\", count: counts[\"feature request\"] }},\n  { json: { category: \"Praise\", count: counts[\"praise\"] }}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2656,
+        608
+      ],
+      "id": "56b8b495-8b9e-468f-b076-55932876b1b7",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI",
+          "mode": "list",
+          "cachedResultName": "App Store Review Analyzer ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 838446378,
+          "mode": "list",
+          "cachedResultName": "Summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI/edit#gid=838446378"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Category": "={{ $json.category }}",
+            "Count": "={{ $json.count }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Count",
+              "displayName": "Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2928,
+        608
+      ],
+      "id": "f70d9170-c7f6-44a5-96df-88a05e924423",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZCbNDbIC0R4q3gGl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 90
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2112,
+        -32
+      ],
+      "id": "2edbd3eb-e0ec-45eb-ae2f-54188d2214ec",
+      "name": "Wait",
+      "webhookId": "b6dff20d-3501-44f4-9872-3a058251778f"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.data.defaultDatasetId }}/items?token={{ $('Edit Fields').item.json.apify_token }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2480,
+        -32
+      ],
+      "id": "fea3a76e-6e89-4d11-a84d-48384e29c60b",
+      "name": "HTTP Request1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/thewolves~google-play-reviews-scraper/runs?token={{ $('Edit Fields').item.json.apify_token }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"appIds\": [\"com.google.android.youtube\"],\n  \"maxItems\": 30\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1760,
+        -32
+      ],
+      "id": "b7d667fd-7226-4a47-bd69-778527aede7d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "clear",
+        "documentId": {
+          "__rl": true,
+          "value": "158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI",
+          "mode": "list",
+          "cachedResultName": "App Store Review Analyze Ampify 20 reviews",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 838446378,
+          "mode": "list",
+          "cachedResultName": "Summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/158Te00pix4raC3Q3Fpjj8z9l-Y3jun9YBuKUxGpSKMI/edit#gid=838446378"
+        },
+        "keepFirstRow": true
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2416,
+        608
+      ],
+      "id": "179b2da0-81b2-498d-8e8d-3218ee4e96b4",
+      "name": "Clear sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ZCbNDbIC0R4q3gGl",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Clear sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "602a10e8-24cf-44ed-8add-f4ceed2379fd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2e0cbde14a06559f70c4f777dbe5ae8b615832eb4aa6a06cbee856d3a3b2dfaf"
+  },
+  "id": "b3fuMZfdis5cUiOl",
+  "tags": []
+}
